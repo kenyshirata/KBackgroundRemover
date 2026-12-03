@@ -290,7 +290,11 @@ function setupUpdater() {
 
 ipcMain.handle('update-get', () => ({ ...updateState, version: app.getVersion(), portable: isPortable }));
 ipcMain.handle('update-check', () => { checkForUpdates(); return true; });
-ipcMain.handle('update-install', () => { if (autoUpdater && updateState.status === 'ready') autoUpdater.quitAndInstall(); });
+// isSilent=true: o instalador é "assistido" (oneClick=false), então sem isso abriria o assistente de instalação.
+// isForceRunAfter=true: reabre o app já atualizado.
+ipcMain.handle('update-install', () => {
+  if (autoUpdater && updateState.status === 'ready') setImmediate(() => autoUpdater.quitAndInstall(true, true));
+});
 ipcMain.handle('update-open-page', () => shell.openExternal(RELEASES_URL));
 
 app.whenReady().then(() => {
