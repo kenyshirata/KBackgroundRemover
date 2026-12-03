@@ -1,7 +1,7 @@
 {
   "name": "kbackgroundremover",
   "productName": "KBackgroundRemover",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Remoção de fundo de imagens com IA local e editor de máscara, sem perda de qualidade",
   "main": "src/main.js",
   "private": true,
