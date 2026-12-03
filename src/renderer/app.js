@@ -866,6 +866,55 @@ stage.addEventListener('drop', (e) => {
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => e.preventDefault());
 
+/* ---------------------------------------------------------- atualizações */
+let manualCheck = false;
+function renderUpdate(u) {
+  if (!u) return;
+  $('stVersion').textContent = 'v' + u.version;
+  const banner = $('updateBanner'), text = $('updateText'), btn = $('updateAction');
+  let show = false, label = '', action = null;
+  switch (u.status) {
+    case 'downloading':
+      show = true;
+      text.textContent = `Baixando versão ${u.newVersion}… ${Math.round(u.percent || 0)}%`;
+      break;
+    case 'ready':
+      show = true;
+      text.textContent = `Versão ${u.newVersion} pronta.`;
+      label = 'Reiniciar e atualizar';
+      action = () => window.api.installUpdate();
+      break;
+    case 'available-portable':
+      show = true;
+      text.textContent = `Nova versão ${u.newVersion} disponível.`;
+      label = 'Baixar';
+      action = () => window.api.openReleases();
+      break;
+    case 'latest':
+      if (manualCheck) msg(`Você está na versão mais recente (v${u.version}).`);
+      break;
+    case 'error':
+      if (manualCheck) msg('Não foi possível verificar atualizações: ' + u.message);
+      break;
+    case 'dev':
+      if (manualCheck) msg('Atualizações automáticas só funcionam no app instalado.');
+      break;
+  }
+  if (u.status !== 'checking') manualCheck = false;
+  banner.classList.toggle('hidden', !show);
+  btn.classList.toggle('hidden', !action);
+  btn.textContent = label;
+  btn.onclick = action;
+}
+window.api.onUpdate(renderUpdate);
+window.api.getUpdate().then(renderUpdate);
+$('stVersion').addEventListener('click', (e) => {
+  e.preventDefault();
+  manualCheck = true;
+  msg('Verificando atualizações…');
+  window.api.checkUpdate();
+});
+
 new ResizeObserver(resizeCanvas).observe(stage);
 resizeCanvas();
 setTool('brush');

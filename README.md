@@ -35,6 +35,31 @@ Gerar instalador Windows: `npm run dist` (saída em `dist/`).
 
 Painel de ajustes: ponto preto/branco, contrair/expandir, suavizar borda (pré-visualização ao vivo, Enter aplica), refinar bordas, inverter, limpar ruído, voltar à máscara da IA.
 
+## Download
+
+Baixe a última versão em [Releases](https://github.com/kenyshirata/KBackgroundRemover/releases/latest):
+
+- `KBackgroundRemover-Setup-x.y.z.exe` — instalador (recomendado, **atualiza sozinho**)
+- `KBackgroundRemover-x.y.z-portable.exe` — portátil, sem instalar (avisa quando há versão nova)
+
+## Atualizações
+
+A versão instalada verifica o GitHub Releases ao abrir (e a cada 6 h), baixa a atualização em segundo plano e mostra
+**"Reiniciar e atualizar"** no topo; se você só fechar o app, ela é instalada ao sair. Clique na versão no canto inferior
+direito para verificar manualmente.
+
+### Publicar uma nova versão
+
+1. Aumente `version` no `package.json` (ex.: `1.0.1`) e faça o commit.
+2. `npm run dist`
+3. Crie a release com a tag `v<versão>` enviando os arquivos de `dist/`:
+
+```
+gh release create v1.0.1 --title "v1.0.1" --notes "..." "dist/KBackgroundRemover-Setup-1.0.1.exe" "dist/KBackgroundRemover-Setup-1.0.1.exe.blockmap" "dist/KBackgroundRemover-1.0.1-portable.exe" dist/latest.yml
+```
+
+O `latest.yml` é obrigatório: é ele que o app instalado lê para descobrir a nova versão.
+
 ## Licença do modelo
 
 A segmentação usa `@imgly/background-removal-node` (modelos ISNet embutidos), licenciado sob **AGPL-3.0** — uso comercial em código fechado exige licença da IMG.LY.

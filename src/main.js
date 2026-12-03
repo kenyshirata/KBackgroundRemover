@@ -231,8 +231,71 @@ ipcMain.handle('copy-image', async (_e, payload) => {
 
 ipcMain.handle('show-in-folder', (_e, p) => shell.showItemInFolder(p));
 
+/* ------------------------------------------------------------------ atualizações */
+const REPO = 'kenyshirata/KBackgroundRemover';
+const RELEASES_URL = `https://github.com/${REPO}/releases/latest`;
+// A versão portátil não pode se auto-instalar: apenas avisa e abre a página de download
+const isPortable = !!process.env.PORTABLE_EXECUTABLE_DIR;
+let autoUpdater = null;
+let updateState = { status: 'idle' };
+
+function sendUpdate(state) {
+  updateState = { ...state, version: app.getVersion(), portable: isPortable };
+  if (win && !win.isDestroyed()) win.webContents.send('update-status', updateState);
+}
+
+function isNewer(remote, local) {
+  const a = remote.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const b = local.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  return false;
+}
+
+async function checkPortable() {
+  sendUpdate({ status: 'checking' });
+  try {
+    const res = await electron.net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'KBackgroundRemover' },
+    });
+    if (!res.ok) throw new Error(`GitHub respondeu ${res.status}`);
+    const rel = await res.json();
+    if (isNewer(rel.tag_name, app.getVersion())) sendUpdate({ status: 'available-portable', newVersion: rel.tag_name.replace(/^v/, '') });
+    else sendUpdate({ status: 'latest' });
+  } catch (err) {
+    sendUpdate({ status: 'error', message: String((err && err.message) || err) });
+  }
+}
+
+function checkForUpdates() {
+  if (!app.isPackaged) { sendUpdate({ status: 'dev' }); return; }
+  if (isPortable) { checkPortable(); return; }
+  autoUpdater.checkForUpdates().catch((err) => sendUpdate({ status: 'error', message: String(err.message || err).split('\n')[0] }));
+}
+
+function setupUpdater() {
+  if (app.isPackaged && !isPortable) {
+    ({ autoUpdater } = require('electron-updater'));
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.on('checking-for-update', () => sendUpdate({ status: 'checking' }));
+    autoUpdater.on('update-available', (info) => sendUpdate({ status: 'downloading', newVersion: info.version, percent: 0 }));
+    autoUpdater.on('update-not-available', () => sendUpdate({ status: 'latest' }));
+    autoUpdater.on('download-progress', (p) => sendUpdate({ status: 'downloading', newVersion: updateState.newVersion, percent: p.percent }));
+    autoUpdater.on('update-downloaded', (info) => sendUpdate({ status: 'ready', newVersion: info.version }));
+    autoUpdater.on('error', (err) => sendUpdate({ status: 'error', message: String((err && err.message) || err).split('\n')[0] }));
+  }
+  setTimeout(checkForUpdates, 4000);
+  setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
+}
+
+ipcMain.handle('update-get', () => ({ ...updateState, version: app.getVersion(), portable: isPortable }));
+ipcMain.handle('update-check', () => { checkForUpdates(); return true; });
+ipcMain.handle('update-install', () => { if (autoUpdater && updateState.status === 'ready') autoUpdater.quitAndInstall(); });
+ipcMain.handle('update-open-page', () => shell.openExternal(RELEASES_URL));
+
 app.whenReady().then(() => {
   createWindow();
+  setupUpdater();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

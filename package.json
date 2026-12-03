@@ -23,6 +23,14 @@
       "node_modules/sharp/**",
       "node_modules/onnxruntime-node/**"
     ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "kenyshirata",
+        "repo": "KBackgroundRemover",
+        "releaseType": "release"
+      }
+    ],
     "win": {
       "icon": "build/icon.ico",
       "target": [
@@ -30,7 +38,11 @@
         "portable"
       ]
     },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
     "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     }
@@ -41,6 +53,7 @@
   },
   "dependencies": {
     "@imgly/background-removal-node": "^1.4.5",
+    "electron-updater": "^6.8.11",
     "ndarray": "^1.0.19",
     "sharp": "^0.32.6"
   }
