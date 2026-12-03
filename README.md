@@ -60,6 +60,19 @@ gh release create v1.0.1 --title "v1.0.1" --notes "..." "dist/KBackgroundRemover
 
 O `latest.yml` é obrigatório: é ele que o app instalado lê para descobrir a nova versão.
 
-## Licença do modelo
+## Licença
 
-A segmentação usa `@imgly/background-removal-node` (modelos ISNet embutidos), licenciado sob **AGPL-3.0** — uso comercial em código fechado exige licença da IMG.LY.
+Copyright © 2026 Keny Shirata Jolondek
+
+Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo sob os termos da
+**GNU Affero General Public License, versão 3** (AGPL-3.0-only), conforme publicada pela Free Software Foundation.
+
+Este programa é distribuído na esperança de que seja útil, mas **SEM QUALQUER GARANTIA**; sem mesmo a garantia
+implícita de COMERCIALIZAÇÃO ou ADEQUAÇÃO A UM PROPÓSITO ESPECÍFICO. Veja o arquivo [LICENSE](LICENSE) para detalhes.
+
+### Componentes de terceiros
+
+- [`@imgly/background-removal-node`](https://github.com/imgly/background-removal-js) (modelos ISNet embutidos) — AGPL-3.0, © IMG.LY GmbH
+- [Electron](https://www.electronjs.org/) — MIT
+- [sharp](https://sharp.pixelplumbing.com/) / libvips — Apache-2.0 / LGPL-3.0
+- [ONNX Runtime](https://onnxruntime.ai/) — MIT

@@ -5,7 +5,12 @@
   "description": "Remoção de fundo de imagens com IA local e editor de máscara, sem perda de qualidade",
   "main": "src/main.js",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
+  "author": "Keny Shirata Jolondek",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kenyshirata/KBackgroundRemover.git"
+  },
   "scripts": {
     "start": "electron .",
     "icons": "node build/make-icons.js",
@@ -42,6 +47,7 @@
       "artifactName": "${productName}-${version}-portable.${ext}"
     },
     "nsis": {
+      "license": "LICENSE",
       "artifactName": "${productName}-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
