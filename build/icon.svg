@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b8cff"/>
+      <stop offset="1" stop-color="#7b4dff"/>
+    </linearGradient>
+    <linearGradient id="photo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb36b"/>
+      <stop offset="1" stop-color="#ff5d8f"/>
+    </linearGradient>
+    <linearGradient id="subj" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e3e8ff"/>
+    </linearGradient>
+    <pattern id="checker" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#ffffff"/>
+      <rect width="32" height="32" fill="#b7bfd6"/>
+      <rect x="32" y="32" width="32" height="32" fill="#b7bfd6"/>
+    </pattern>
+    <clipPath id="card"><rect x="192" y="192" width="640" height="640" rx="72"/></clipPath>
+    <clipPath id="left"><polygon points="192,192 832,192 192,832"/></clipPath>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#1b1040" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- fundo do ícone -->
+  <rect x="32" y="32" width="960" height="960" rx="210" fill="url(#bg)"/>
+
+  <!-- "foto": metade com fundo original, metade transparente -->
+  <g filter="url(#shadow)">
+    <rect x="192" y="192" width="640" height="640" rx="72" fill="url(#checker)"/>
+  </g>
+  <g clip-path="url(#card)">
+    <rect x="192" y="192" width="640" height="640" fill="url(#checker)"/>
+    <g clip-path="url(#left)">
+      <rect x="192" y="192" width="640" height="640" fill="url(#photo)"/>
+      <circle cx="320" cy="320" r="56" fill="#fff3c4" opacity="0.9"/>
+    </g>
+    <!-- sujeito (busto) -->
+    <circle cx="512" cy="430" r="118" fill="url(#subj)" stroke="#4a33b8" stroke-width="14"/>
+    <path d="M290 840 C290 650 380 580 512 580 C644 580 734 650 734 840 Z" fill="url(#subj)" stroke="#4a33b8" stroke-width="14"/>
+  </g>
+
+  <!-- linha de corte tracejada na diagonal -->
+  <line x1="200" y1="824" x2="824" y2="200" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-dasharray="2 38" opacity="0.95"/>
+
+  <!-- brilho mágico -->
+  <path d="M790 150 C800 215 815 230 880 240 C815 250 800 265 790 330 C780 265 765 250 700 240 C765 230 780 215 790 150 Z" fill="#ffffff"/>
+  <path d="M880 330 C885 360 892 367 922 372 C892 377 885 384 880 414 C875 384 868 377 838 372 C868 367 875 360 880 330 Z" fill="#ffffff" opacity="0.85"/>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "name": "kbackgroundremover",
+  "productName": "KBackgroundRemover",
+  "version": "1.0.0",
+  "description": "Remoção de fundo de imagens com IA local e editor de máscara, sem perda de qualidade",
+  "main": "src/main.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node build/make-icons.js",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.kbackgroundremover.app",
+    "productName": "KBackgroundRemover",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/@imgly/background-removal-node/**",
+      "node_modules/sharp/**",
+      "node_modules/onnxruntime-node/**"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@imgly/background-removal-node": "^1.4.5",
+    "ndarray": "^1.0.19",
+    "sharp": "^0.32.6"
+  }
+}

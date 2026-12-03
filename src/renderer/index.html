@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>KBackgroundRemover</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="../assets/icon.png" alt="" /><b>K<span>BG</span>Remover</b></div>
+    <div class="group">
+      <button id="btnOpen" title="Abrir imagem (Ctrl+O)">Abrir</button>
+      <button id="btnPaste" title="Colar da área de transferência (Ctrl+V)">Colar</button>
+    </div>
+    <div class="group">
+      <button id="btnUndo" class="icon" title="Desfazer (Ctrl+Z)" disabled>↶</button>
+      <button id="btnRedo" class="icon" title="Refazer (Ctrl+Y)" disabled>↷</button>
+    </div>
+    <div class="group seg" id="viewModes">
+      <button data-view="result" class="active" title="Resultado (1)">Resultado</button>
+      <button data-view="overlay" title="Sobreposição: vermelho = será removido (2)">Sobreposição</button>
+      <button data-view="mask" title="Máscara em escala de cinza (3)">Máscara</button>
+      <button data-view="original" title="Imagem original (4)">Original</button>
+    </div>
+    <div class="group">
+      <button id="btnCompare" title="Segure para comparar com o original (C)">Comparar</button>
+      <button id="btnFit" title="Ajustar à tela (0)">Ajustar</button>
+      <button id="btn100" title="Tamanho real 100% (Ctrl+1)">100%</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="group">
+      <button id="btnCopy" title="Copiar resultado (Ctrl+Shift+C)" disabled>Copiar</button>
+      <button id="btnExport" class="primary" title="Exportar (Ctrl+S)" disabled>Exportar</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <nav class="toolbar" id="tools">
+      <button data-tool="pan" title="Mover / navegar (H ou segure Espaço)">✋<small>Mover</small></button>
+      <button data-tool="brush" class="active" title="Pincel (B)">🖌<small>Pincel</small></button>
+      <button data-tool="lasso" title="Laço (L)">➰<small>Laço</small></button>
+      <button data-tool="wand" title="Varinha mágica por cor (W)">✨<small>Varinha</small></button>
+      <div class="sep"></div>
+      <div class="mode" id="modeSwitch" title="X alterna · Alt inverte temporariamente">
+        <button data-mode="erase" class="active erase">− Apagar</button>
+        <button data-mode="restore" class="restore">+ Restaurar</button>
+      </div>
+    </nav>
+
+    <section class="stage" id="stage">
+      <canvas id="view"></canvas>
+      <div class="empty" id="empty">
+        <div class="drop">
+          <div class="big">🖼️</div>
+          <h2>Arraste uma imagem aqui</h2>
+          <p>ou clique em <b>Abrir</b> · <b>Ctrl+V</b> para colar</p>
+          <p class="muted">PNG, JPG, WebP, TIFF, AVIF, HEIC, GIF, SVG</p>
+        </div>
+      </div>
+      <div class="busy hidden" id="busy">
+        <div class="busy-box">
+          <div class="spinner"></div>
+          <div id="busyText">Processando…</div>
+          <div class="bar"><div id="busyBar"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <details open>
+        <summary>Remoção automática (IA)</summary>
+        <label class="row">Modelo
+          <select id="model">
+            <option value="medium" selected>Alta qualidade</option>
+            <option value="small">Rápido</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="autoRefine" checked /> Refinar bordas na resolução original</label>
+        <label class="check"><input type="checkbox" id="autoRun" checked /> Executar ao abrir imagem</label>
+        <button id="btnAI" class="primary wide" disabled>Remover fundo</button>
+      </details>
+
+      <details open id="toolPanel">
+        <summary>Ferramenta</summary>
+        <div data-for="brush">
+          <label class="row">Tamanho <output id="sizeOut">60 px</output></label>
+          <input type="range" id="size" min="1" max="800" value="60" />
+          <label class="row">Dureza <output id="hardOut">50%</output></label>
+          <input type="range" id="hardness" min="0" max="100" value="50" />
+          <label class="row">Intensidade <output id="strOut">100%</output></label>
+          <input type="range" id="strength" min="1" max="100" value="100" />
+          <label class="check"><input type="checkbox" id="smart" /> Pincel inteligente (só afeta cor parecida com a do início do traço)</label>
+          <label class="row smartOnly">Tolerância de cor <output id="smartTolOut">40</output></label>
+          <input type="range" class="smartOnly" id="smartTol" min="1" max="200" value="40" />
+          <p class="hint">[ e ] mudam o tamanho · Shift+[ ] dureza · Shift+clique faz linha reta · pressão da caneta suportada</p>
+        </div>
+        <div data-for="lasso" class="hidden">
+          <p class="hint">Desenhe uma área livre. Ao soltar, a área é apagada ou restaurada conforme o modo. Segure Alt para inverter.</p>
+        </div>
+        <div data-for="wand" class="hidden">
+          <label class="row">Tolerância <output id="wandTolOut">32</output></label>
+          <input type="range" id="wandTol" min="0" max="255" value="32" />
+          <label class="check"><input type="checkbox" id="wandContig" checked /> Somente área contígua</label>
+          <p class="hint">Clique numa cor para apagar/restaurar regiões com cor semelhante.</p>
+        </div>
+        <div data-for="pan" class="hidden">
+          <p class="hint">Arraste para mover. Roda do mouse dá zoom no ponto do cursor.</p>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Ajustes da máscara</summary>
+        <label class="row">Ponto preto <output id="lowOut">0</output></label>
+        <input type="range" id="low" min="0" max="254" value="0" />
+        <label class="row">Ponto branco <output id="highOut">255</output></label>
+        <input type="range" id="high" min="1" max="255" value="255" />
+        <label class="row">Contrair / expandir <output id="shiftOut">0 px</output></label>
+        <input type="range" id="shift" min="-30" max="30" value="0" />
+        <label class="row">Suavizar borda <output id="featherOut">0 px</output></label>
+        <input type="range" id="feather" min="0" max="40" value="0" step="0.5" />
+        <div class="btns">
+          <button id="adjApply" disabled>Aplicar</button>
+          <button id="adjCancel" disabled>Cancelar</button>
+        </div>
+        <hr />
+        <label class="row">Refinar bordas: raio <output id="gfROut">auto</output></label>
+        <input type="range" id="gfR" min="0" max="64" value="0" />
+        <label class="row">Detalhe <output id="gfEOut">5</output></label>
+        <input type="range" id="gfE" min="1" max="10" value="5" />
+        <div class="btns">
+          <button id="btnRefine" disabled title="Ajusta a borda da máscara às bordas reais da imagem (cabelo, pelos)">Refinar bordas</button>
+          <button id="btnInvert" disabled>Inverter</button>
+        </div>
+        <div class="btns">
+          <button id="btnIslands" disabled title="Remove manchas pequenas soltas">Limpar ruído</button>
+          <button id="btnResetAI" disabled title="Volta para a máscara gerada pela IA">Voltar à IA</button>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Fundo da visualização</summary>
+        <div class="swatches" id="previewBg">
+          <button data-bg="checker" class="active checker" title="Xadrez (transparente)"></button>
+          <button data-bg="#ffffff" style="background:#fff" title="Branco"></button>
+          <button data-bg="#000000" style="background:#000" title="Preto"></button>
+          <button data-bg="#00b140" style="background:#00b140" title="Verde"></button>
+          <input type="color" id="previewColor" value="#3a7bd5" title="Cor personalizada" />
+        </div>
+      </details>
+
+      <details open>
+        <summary>Exportação</summary>
+        <label class="row">Formato
+          <select id="format">
+            <option value="png">PNG (sem perdas)</option>
+            <option value="webp">WebP (sem perdas)</option>
+            <option value="tiff">TIFF (sem perdas)</option>
+            <option value="jpg">JPEG 100% (sem transparência)</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="expBgOn" /> Preencher fundo com cor <input type="color" id="expBg" value="#ffffff" /></label>
+        <label class="check"><input type="checkbox" id="decontam" checked /> Descontaminar cores das bordas</label>
+        <label class="check"><input type="checkbox" id="trim" /> Recortar ao conteúdo, margem <input type="number" id="trimPad" value="0" min="0" max="2000" class="num" /> px</label>
+        <div class="btns">
+          <button id="btnExport2" class="primary" disabled>Exportar imagem</button>
+          <button id="btnExportMask" disabled>Exportar máscara</button>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="status">
+    <span id="stInfo">Nenhuma imagem</span>
+    <span id="stZoom"></span>
+    <span id="stPos"></span>
+    <span class="spacer"></span>
+    <span id="stMsg"></span>
+  </footer>
+
+  <script src="maskops.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
